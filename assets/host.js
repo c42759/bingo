@@ -1,4 +1,4 @@
-// ... (Placeholder, will do view_file// Game State
+// Game State
 const TOTAL_NUMBERS = 90;
 let calledNumbers = new Set();
 let isAnimating = false;
@@ -20,6 +20,11 @@ const gameIdDisplay = document.getElementById('game-id');
 const themeToggle = document.getElementById('theme-toggle');
 const sunIcon = document.getElementById('sun-icon');
 const moonIcon = document.getElementById('moon-icon');
+// QR Elements
+const qrBtn = document.getElementById('qr-btn');
+const qrModal = document.getElementById('qr-modal');
+const qrContainer = document.getElementById('qr-code-container');
+const closeQrBtn = document.getElementById('close-qr-btn');
 
 // Auto Draw State
 let autoDrawIntervalId = null;
@@ -29,6 +34,7 @@ let isAutoDrawPaused = false;
 // Initialize Game
 function initGame() {
     initTheme();
+    initQR();
     renderBoard();
     attachEventListeners();
     loadHistory();
@@ -65,6 +71,49 @@ function toggleTheme() {
         localStorage.setItem('theme', 'dark');
         sunIcon.classList.remove('hidden');
         moonIcon.classList.add('hidden');
+    }
+}
+
+function initQR() {
+    let qrInstance = null;
+
+    if (qrBtn) {
+        qrBtn.addEventListener('click', () => {
+            qrModal.classList.remove('opacity-0', 'pointer-events-none');
+            qrModal.querySelector('div').classList.remove('scale-95');
+            qrModal.querySelector('div').classList.add('scale-100');
+
+            if (!qrInstance) {
+                // Generate URL: current origin + /client.html
+                // We use ./client.html to respect relative serving, but QRCode needs absolute or full
+                const url = window.location.origin + window.location.pathname.replace('host', 'client').replace('index', 'client');
+                // Fallback if pathname doesn't contain filename (root)
+                const finalUrl = url.endsWith('/') ? url + 'client' : url;
+
+                qrContainer.innerHTML = '';
+                qrInstance = new QRCode(qrContainer, {
+                    text: finalUrl,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+        });
+    }
+
+    const closeModal = () => {
+        qrModal.classList.add('opacity-0', 'pointer-events-none');
+        qrModal.querySelector('div').classList.remove('scale-100');
+        qrModal.querySelector('div').classList.add('scale-95');
+    };
+
+    if (closeQrBtn) closeQrBtn.addEventListener('click', closeModal);
+    if (qrModal) {
+        qrModal.addEventListener('click', (e) => {
+            if (e.target === qrModal) closeModal();
+        });
     }
 }
 
