@@ -11,6 +11,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const resetBtn = document.getElementById('reset-btn');
     const countDisplay = document.getElementById('count-display');
     const historyRow = document.getElementById('history-row');
+    const autoDrawBtn = document.getElementById('auto-draw-btn');
+
+    // Auto Draw State
+    let autoDrawIntervalId = null;
+    let autoDrawSpeed = 3000; // ms
+    let isAutoDrawPaused = false;
 
     // Initialize Game
     function initGame() {
@@ -32,14 +38,96 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function attachEventListeners() {
-        drawBtn.addEventListener('click', drawNumber);
+        drawBtn.addEventListener('click', () => {
+            if (autoDrawIntervalId) stopAutoDraw(); // Stop auto if manual click
+            drawNumber();
+        });
         resetBtn.addEventListener('click', confirmReset);
+        autoDrawBtn.addEventListener('click', toggleAutoDraw);
+    }
+
+    // Auto Draw Logic
+    function toggleAutoDraw() {
+        // Case 1: Start from scratch (or restart)
+        if (!autoDrawIntervalId) {
+            const input = prompt("Enter seconds between draws:", "3");
+            if (input === null) return; // Cancelled
+            const seconds = parseFloat(input);
+            if (isNaN(seconds) || seconds < 1) {
+                alert("Please enter a valid number (minimum 1 second).");
+                return;
+            }
+            autoDrawSpeed = seconds * 1000;
+            startAutoDraw();
+        }
+        // Case 2: Pause
+        else if (!isAutoDrawPaused) {
+            pauseAutoDraw();
+        }
+        // Case 3: Resume
+        else {
+            resumeAutoDraw();
+        }
+    }
+
+    function startAutoDraw() {
+        if (calledNumbers.size >= TOTAL_NUMBERS) return;
+
+        isAutoDrawPaused = false;
+        isAnimating = false; // Force reset animation state if stuck
+
+        updateAutoDrawUI("Pause Auto Draw");
+
+        // Immediate first draw if not animating, then interval
+        if (!isAnimating) drawNumber();
+
+        autoDrawIntervalId = setInterval(() => {
+            if (!isAnimating && calledNumbers.size < TOTAL_NUMBERS) {
+                drawNumber();
+            } else if (calledNumbers.size >= TOTAL_NUMBERS) {
+                stopAutoDraw();
+            }
+        }, autoDrawSpeed);
+    }
+
+    function pauseAutoDraw() {
+        // Revised Logic:
+        isAutoDrawPaused = true;
+        clearInterval(autoDrawIntervalId);
+        // We technically stopped the interval, but logically we are "Paused".
+
+        updateAutoDrawUI("Resume Auto Draw");
+    }
+
+    function resumeAutoDraw() {
+        startAutoDraw(); // Re-uses start logic which sets interval
+    }
+
+    function stopAutoDraw() {
+        clearInterval(autoDrawIntervalId);
+        autoDrawIntervalId = null;
+        isAutoDrawPaused = false;
+        updateAutoDrawUI("Auto Draw");
+    }
+
+    function updateAutoDrawUI(text) {
+        const span = autoDrawBtn.querySelector('span');
+        if (span) span.textContent = text;
+
+        if (text === "Auto Draw") {
+            autoDrawBtn.classList.remove('bg-brand-900', 'border-brand-500', 'text-white');
+            autoDrawBtn.classList.add('text-brand-400', 'border-slate-700');
+        } else {
+            autoDrawBtn.classList.add('bg-brand-900', 'border-brand-500', 'text-white');
+            autoDrawBtn.classList.remove('text-brand-400', 'border-slate-700');
+        }
     }
 
     // Draw a random number
     function drawNumber() {
         if (isAnimating) return;
         if (calledNumbers.size >= TOTAL_NUMBERS) {
+            if (autoDrawIntervalId) stopAutoDraw();
             alert("All numbers have been called!");
             return;
         }
@@ -50,6 +138,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Animation effect for "rolling"
         let rolls = 0;
+        // Faster animation for auto draw if speed is fast?
+        // Let's keep it standard but ensure it fits within interval.
+        // If interval is 1s, animation (0.5s) fits.
         const maxRolls = 10;
         const interval = setInterval(() => {
             const randomPreview = Math.ceil(Math.random() * TOTAL_NUMBERS);
@@ -134,12 +225,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (calledNumbers.size > 0 && confirm("Are you sure you want to start a new game?")) {
             resetGame();
         } else if (calledNumbers.size === 0) {
-            // just reset silently if empty
             resetGame();
         }
     }
 
     function resetGame() {
+        stopAutoDraw(); // Stop any active auto draw
         calledNumbers.clear();
 
         // Reset Grid
@@ -151,10 +242,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Reset Display
         currentNumberDisplay.textContent = "--";
+        currentNumberDisplay.classList.remove('text-white', 'text-slate-500');
+        currentNumberDisplay.classList.add('text-white'); // ensure default color
+
         historyRow.innerHTML = '';
         countDisplay.textContent = "0";
         isAnimating = false;
         drawBtn.disabled = false;
+        drawBtn.classList.remove('opacity-75', 'cursor-not-allowed');
     }
 
     // Start
