@@ -1,9 +1,8 @@
-// ... (This content is just placeholder for the tool call, I will do a view_file first as I decided)
-
 // Game State
 const TOTAL_NUMBERS = 90;
 let calledNumbers = new Set();
 let isAnimating = false;
+let winners = { line: null, bingo: null };
 
 // DOM Elements
 const boardGrid = document.getElementById('board-grid');
@@ -13,6 +12,8 @@ const resetBtn = document.getElementById('reset-btn');
 const countDisplay = document.getElementById('count-display');
 const historyRow = document.getElementById('history-row');
 const autoDrawBtn = document.getElementById('auto-draw-btn');
+const lineBtn = document.getElementById('line-btn');
+const bingoBtn = document.getElementById('bingo-btn');
 
 // Auto Draw State
 let autoDrawIntervalId = null;
@@ -23,16 +24,6 @@ let isAutoDrawPaused = false;
 function initGame() {
     renderBoard();
     attachEventListeners();
-    // Load saved state (do not reset if saved exists)
-    // Check if we have saved state first?
-    // Actually loadGameState handles empty state gracefully.
-    // But resetGame() clears everything.
-    // Correct flow: 
-    // 1. Render Board (empty)
-    // 2. Load State (fill if exists)
-    // 3. Attach Listeners
-    // We do NOT call resetGame() at end of init, because that clears storage.
-
     loadGameState();
 }
 
@@ -41,7 +32,7 @@ function renderBoard() {
     boardGrid.innerHTML = '';
     for (let i = 1; i <= TOTAL_NUMBERS; i++) {
         const ball = document.createElement('div');
-        ball.id = `ball-${i}`;
+        ball.id = `ball - ${i} `;
         ball.textContent = i;
         ball.className = 'bingo-ball inactive';
         boardGrid.appendChild(ball);
@@ -55,10 +46,81 @@ function attachEventListeners() {
     });
     resetBtn.addEventListener('click', confirmReset);
     autoDrawBtn.addEventListener('click', toggleAutoDraw);
+    lineBtn.addEventListener('click', handleLineClick);
+    bingoBtn.addEventListener('click', handleBingoClick);
+}
+
+// Win Handlers
+function handleLineClick() {
+    if (winners.line) return; // Already claimed
+    const name = prompt("Enter the name of the LINE winner:");
+    if (name) {
+        winners.line = name;
+        saveGameState();
+        updateWinButtons();
+        alert(`Congratulations to ${name} for the Line!`);
+    }
+}
+
+function handleBingoClick() {
+    if (winners.bingo) return; // Already claimed
+    const name = prompt("Enter the name of the BINGO winner:");
+    if (name) {
+        winners.bingo = name;
+        saveGameState();
+        updateWinButtons();
+        stopAutoDraw(); // Game Over basically
+        alert(`BINGO! Congratulations to ${name} !`);
+    }
+}
+
+// Win Condition UI Logic
+function updateWinButtons() {
+    // Line Button Logic: Show if >= 5 called
+    if (calledNumbers.size >= 5) {
+        lineBtn.classList.remove('hidden');
+        if (winners.line) {
+            lineBtn.textContent = `Line: ${winners.line} `;
+            lineBtn.classList.remove('bg-orange-500', 'hover:bg-orange-600', 'text-white');
+            lineBtn.classList.add('bg-orange-900', 'text-orange-200', 'cursor-default');
+            lineBtn.disabled = true;
+        } else {
+            lineBtn.textContent = "Line!";
+            lineBtn.classList.add('bg-orange-500', 'hover:bg-orange-600', 'text-white');
+            lineBtn.classList.remove('bg-orange-900', 'text-orange-200', 'cursor-default');
+            lineBtn.disabled = false;
+        }
+    } else {
+        lineBtn.classList.add('hidden');
+    }
+
+    // Bingo Button Logic: Show if >= 15 called AND Line is won
+    if (calledNumbers.size >= 15 && winners.line) {
+        bingoBtn.classList.remove('hidden');
+        if (winners.bingo) {
+            bingoBtn.textContent = `Bingo: ${winners.bingo} `;
+            bingoBtn.classList.remove('bg-red-600', 'hover:bg-red-700', 'text-white');
+            bingoBtn.classList.add('bg-red-900', 'text-red-200', 'cursor-default');
+            bingoBtn.disabled = true;
+        } else {
+            bingoBtn.textContent = "Bingo!";
+            bingoBtn.classList.add('bg-red-600', 'hover:bg-red-700', 'text-white');
+            bingoBtn.classList.remove('bg-red-900', 'text-red-200', 'cursor-default');
+            bingoBtn.disabled = false;
+        }
+    } else {
+        bingoBtn.classList.add('hidden');
+    }
 }
 
 // Auto Draw Logic
 function toggleAutoDraw() {
+    // Prevent auto draw if Bingo is won
+    if (winners.bingo) {
+        alert("Game is over (Bingo won)!");
+        return;
+    }
+
     // Case 1: Start from scratch (or restart)
     if (!autoDrawIntervalId) {
         const input = prompt("Enter seconds between draws:", "3");
@@ -82,7 +144,7 @@ function toggleAutoDraw() {
 }
 
 function startAutoDraw() {
-    if (calledNumbers.size >= TOTAL_NUMBERS) return;
+    if (calledNumbers.size >= TOTAL_NUMBERS || winners.bingo) return;
 
     isAutoDrawPaused = false;
     isAnimating = false; // Force reset animation state if stuck
@@ -93,25 +155,22 @@ function startAutoDraw() {
     if (!isAnimating) drawNumber();
 
     autoDrawIntervalId = setInterval(() => {
-        if (!isAnimating && calledNumbers.size < TOTAL_NUMBERS) {
+        if (!isAnimating && calledNumbers.size < TOTAL_NUMBERS && !winners.bingo) {
             drawNumber();
-        } else if (calledNumbers.size >= TOTAL_NUMBERS) {
+        } else if (calledNumbers.size >= TOTAL_NUMBERS || winners.bingo) {
             stopAutoDraw();
         }
     }, autoDrawSpeed);
 }
 
 function pauseAutoDraw() {
-    // Revised Logic:
     isAutoDrawPaused = true;
     clearInterval(autoDrawIntervalId);
-    // We technically stopped the interval, but logically we are "Paused".
-
     updateAutoDrawUI("Resume Auto Draw");
 }
 
 function resumeAutoDraw() {
-    startAutoDraw(); // Re-uses start logic which sets interval
+    startAutoDraw();
 }
 
 function stopAutoDraw() {
@@ -137,6 +196,10 @@ function updateAutoDrawUI(text) {
 // Draw a random number
 function drawNumber() {
     if (isAnimating) return;
+    if (winners.bingo) {
+        if (autoDrawIntervalId) stopAutoDraw();
+        return;
+    }
     if (calledNumbers.size >= TOTAL_NUMBERS) {
         if (autoDrawIntervalId) stopAutoDraw();
         alert("All numbers have been called!");
@@ -149,9 +212,6 @@ function drawNumber() {
 
     // Animation effect for "rolling"
     let rolls = 0;
-    // Faster animation for auto draw if speed is fast?
-    // Let's keep it standard but ensure it fits within interval.
-    // If interval is 1s, animation (0.5s) fits.
     const maxRolls = 10;
     const interval = setInterval(() => {
         const randomPreview = Math.ceil(Math.random() * TOTAL_NUMBERS);
@@ -182,6 +242,7 @@ function finalizeDraw() {
 
     // Update State
     calledNumbers.add(drawnNumber);
+    updateWinButtons(); // Check visibility
     saveGameState(); // Persist
 
     // Update UI
@@ -195,7 +256,7 @@ function finalizeDraw() {
 }
 
 function updateBoardUI(number) {
-    const ballElement = document.getElementById(`ball-${number}`);
+    const ballElement = document.getElementById(`ball - ${number} `);
     if (ballElement) {
         ballElement.classList.remove('inactive');
         ballElement.classList.add('active');
@@ -207,17 +268,14 @@ function updateCurrentNumberDisplay(number) {
     currentNumberDisplay.classList.remove('text-slate-500');
     currentNumberDisplay.classList.add('text-white', 'number-reveal');
 
-    // Remove animation class after it plays so it can be re-triggered
     setTimeout(() => {
         currentNumberDisplay.classList.remove('number-reveal');
     }, 500);
 
-    // Update history (last 5 calls)
     renderHistory();
 }
 
 function renderHistory() {
-    // Convert set to array and take last 5 (excluding current)
     const history = Array.from(calledNumbers).reverse().slice(1, 6);
     historyRow.innerHTML = '';
 
@@ -236,7 +294,8 @@ function updateStats() {
 // Persistence Helpers
 function saveGameState() {
     const state = {
-        calledNumbers: Array.from(calledNumbers)
+        calledNumbers: Array.from(calledNumbers),
+        winners: winners
     };
     localStorage.setItem('bingoState', JSON.stringify(state));
 }
@@ -251,6 +310,14 @@ function loadGameState() {
                     calledNumbers.add(num);
                     updateBoardUI(num);
                 });
+
+                // Restore winners
+                if (state.winners) {
+                    winners = state.winners;
+                }
+
+                // Update Win Buttons
+                updateWinButtons();
 
                 // Restore display if we have numbers
                 if (calledNumbers.size > 0) {
@@ -275,8 +342,9 @@ function confirmReset() {
 }
 
 function resetGame() {
-    stopAutoDraw(); // Stop any active auto draw
+    stopAutoDraw();
     calledNumbers.clear();
+    winners = { line: null, bingo: null }; // Reset winners
     localStorage.removeItem('bingoState'); // Clear Storage
 
     // Reset Grid
@@ -289,13 +357,15 @@ function resetGame() {
     // Reset Display
     currentNumberDisplay.textContent = "--";
     currentNumberDisplay.classList.remove('text-white', 'text-slate-500');
-    currentNumberDisplay.classList.add('text-white'); // ensure default color
+    currentNumberDisplay.classList.add('text-white');
 
     historyRow.innerHTML = '';
     countDisplay.textContent = "0";
     isAnimating = false;
     drawBtn.disabled = false;
     drawBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+
+    updateWinButtons(); // Hide them
 }
 
 // Start

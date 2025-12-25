@@ -129,6 +129,18 @@ STEPS TO DEVELOP BINGO HOST BOARD:
                 <span>Auto Draw</span>
             </button>
 
+            <!-- Win Buttons -->
+            <div class="flex gap-4 w-full">
+                <button id="line-btn"
+                    class="hidden flex-1 py-3 rounded-xl text-lg font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/20 transform transition active:scale-95">
+                    Line!
+                </button>
+                <button id="bingo-btn"
+                    class="hidden flex-1 py-3 rounded-xl text-lg font-bold text-white bg-red-600 hover:bg-red-700 shadow-lg shadow-red-600/20 transform transition active:scale-95">
+                    Bingo!
+                </button>
+            </div>
+
             <div class="text-center text-slate-500 text-sm">
                 <span id="count-display">0</span> / 90 numbers called
             </div>
