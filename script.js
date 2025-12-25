@@ -17,6 +17,9 @@ const lineBtn = document.getElementById('line-btn');
 const bingoBtn = document.getElementById('bingo-btn');
 const historyTableBody = document.getElementById('history-table-body');
 const gameIdDisplay = document.getElementById('game-id');
+const themeToggle = document.getElementById('theme-toggle');
+const sunIcon = document.getElementById('sun-icon');
+const moonIcon = document.getElementById('moon-icon');
 
 // Auto Draw State
 let autoDrawIntervalId = null;
@@ -25,11 +28,44 @@ let isAutoDrawPaused = false;
 
 // Initialize Game
 function initGame() {
+    initTheme();
     renderBoard();
     attachEventListeners();
-    loadHistory(); // Load previous games
-    loadGameState(); // Load current game if any
+    loadHistory();
+    loadGameState();
     updateGameIdDisplay();
+}
+
+function initTheme() {
+    // Check storage or default to dark
+    const savedTheme = localStorage.getItem('theme');
+    const isDark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches) || !savedTheme;
+
+    // Defaulting to true/dark if no pref, as per original design
+    if (isDark) {
+        document.documentElement.classList.add('dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+    } else {
+        document.documentElement.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+    }
+}
+
+function toggleTheme() {
+    const html = document.documentElement;
+    if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+    } else {
+        html.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+    }
 }
 
 // Render the 1-90 grid
@@ -53,6 +89,9 @@ function attachEventListeners() {
     autoDrawBtn.addEventListener('click', toggleAutoDraw);
     lineBtn.addEventListener('click', handleLineClick);
     bingoBtn.addEventListener('click', handleBingoClick);
+    if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+    }
 }
 
 // Win Handlers
@@ -156,43 +195,25 @@ function renderHistoryTable() {
     if (gameHistory.length === 0) {
         historyTableBody.innerHTML = `
             <tr id="no-history-msg">
-                <td colspan="4" class="px-6 py-8 text-center text-slate-500 italic">No games recorded yet</td>
+                <td colspan="4" class="px-6 py-8 text-center text-slate-500 dark:text-slate-500 italic">No games recorded yet</td>
             </tr>`;
         return;
     }
 
     gameHistory.forEach(game => {
         const row = document.createElement('tr');
-        row.className = 'hover:bg-slate-700/50 transition-colors border-b border-slate-700/50';
+        row.className = 'hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-200 dark:border-slate-700/50';
         row.innerHTML = `
-            <td class="px-6 py-4 font-mono text-slate-300">#${game.id}</td>
-            <td class="px-6 py-4">${game.date}</td>
-            <td class="px-6 py-4 font-medium text-orange-300">${game.line}</td>
-            <td class="px-6 py-4 font-bold text-red-300">${game.bingo}</td>
+            <td class="px-6 py-4 font-mono text-slate-700 dark:text-slate-300">#${game.id}</td>
+            <td class="px-6 py-4 text-slate-600 dark:text-slate-400">${game.date}</td>
+            <td class="px-6 py-4 font-medium text-orange-600 dark:text-orange-300">${game.line}</td>
+            <td class="px-6 py-4 font-bold text-red-600 dark:text-red-300">${game.bingo}</td>
         `;
         historyTableBody.appendChild(row);
     });
 }
 
 function updateGameIdDisplay() {
-    // Current Game ID is roughly History Length + 1 (unless we just finished one?)
-    // If winners.bingo is set, the game is "done" but not reset. So ID is history.length (since we just pushed it).
-    // If not set, ID is history.length + 1.
-    // Wait, if we added to history on Bingo click, then history.length increased.
-    // So current view is of the "just finished" game.
-    // If we Reset, we start a new game, so ID becomes history.length + 1.
-
-    // Correct Approach: 
-    // If winners.bingo is set AND we have saved it to history (checked via persistence?), 
-    // then we are looking at a finished game. 
-    // If we reset, we start new.
-
-    // Let's just say Game # = (Completed Games Count) + 1.
-    // If we just completed one and added to history, count increased. So it shows next game #?
-    // User might find it confusing if they just won Game 1 and it says Game #2.
-    // Logic: If current game has Bingo winner, show its ID (which is history[0].id).
-    // Else show history.length + 1.
-
     if (winners.bingo && gameHistory.length > 0 && gameHistory[0].bingo === winners.bingo) {
         gameIdDisplay.textContent = gameHistory[0].id;
     } else {
@@ -266,10 +287,10 @@ function updateAutoDrawUI(text) {
 
     if (text === "Auto Draw") {
         autoDrawBtn.classList.remove('bg-brand-900', 'border-brand-500', 'text-white');
-        autoDrawBtn.classList.add('text-brand-400', 'border-slate-700');
+        autoDrawBtn.classList.add('text-brand-600', 'dark:text-brand-400', 'border-slate-300', 'dark:border-slate-700');
     } else {
         autoDrawBtn.classList.add('bg-brand-900', 'border-brand-500', 'text-white');
-        autoDrawBtn.classList.remove('text-brand-400', 'border-slate-700');
+        autoDrawBtn.classList.remove('text-brand-600', 'dark:text-brand-400', 'border-slate-300', 'dark:border-slate-700');
     }
 }
 
@@ -295,8 +316,8 @@ function drawNumber() {
     const interval = setInterval(() => {
         const randomPreview = Math.ceil(Math.random() * TOTAL_NUMBERS);
         currentNumberDisplay.textContent = randomPreview;
-        currentNumberDisplay.classList.remove('text-white');
-        currentNumberDisplay.classList.add('text-slate-500');
+        currentNumberDisplay.classList.remove('text-slate-900', 'dark:text-white');
+        currentNumberDisplay.classList.add('text-slate-400', 'dark:text-slate-500');
         rolls++;
 
         if (rolls >= maxRolls) {
@@ -340,8 +361,8 @@ function updateBoardUI(number) {
 
 function updateCurrentNumberDisplay(number) {
     currentNumberDisplay.textContent = number;
-    currentNumberDisplay.classList.remove('text-slate-500');
-    currentNumberDisplay.classList.add('text-white', 'number-reveal');
+    currentNumberDisplay.classList.remove('text-slate-400', 'dark:text-slate-500');
+    currentNumberDisplay.classList.add('text-slate-900', 'dark:text-white', 'number-reveal');
 
     setTimeout(() => {
         currentNumberDisplay.classList.remove('number-reveal');
@@ -356,7 +377,9 @@ function renderHistory() {
 
     history.forEach(num => {
         const span = document.createElement('span');
-        span.className = 'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-300 border border-slate-600';
+        // Light mode: bg-slate-200 text-slate-800
+        // Dark mode: bg-slate-700 text-slate-300
+        span.className = 'w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-800 dark:text-slate-300 border border-slate-300 dark:border-slate-600';
         span.textContent = num;
         historyRow.appendChild(span);
     });
@@ -426,8 +449,8 @@ function resetGame() {
     });
 
     currentNumberDisplay.textContent = "--";
-    currentNumberDisplay.classList.remove('text-white', 'text-slate-500');
-    currentNumberDisplay.classList.add('text-white');
+    currentNumberDisplay.classList.remove('text-slate-400', 'dark:text-slate-500');
+    currentNumberDisplay.classList.add('text-slate-900', 'dark:text-white');
 
     historyRow.innerHTML = '';
     countDisplay.textContent = "0";

@@ -37,6 +37,15 @@
 }
 
 .bingo-ball.inactive {
+    background-color: #f1f5f9;
+    /* slate-100 */
+    color: #64748b;
+    /* slate-500 */
+    border: 1px solid #cbd5e1;
+    /* slate-300 */
+}
+
+.dark .bingo-ball.inactive {
     background-color: #1e293b;
     /* slate-800 */
     color: #475569;

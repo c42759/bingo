@@ -29,7 +29,7 @@ STEPS TO DEVELOP BINGO HOST BOARD:
     -   "Reset Board" Button: Confirms and resets game.
 -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -40,6 +40,7 @@ STEPS TO DEVELOP BINGO HOST BOARD:
     <link rel="stylesheet" href="style.css">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -65,7 +66,8 @@ STEPS TO DEVELOP BINGO HOST BOARD:
     </script>
 </head>
 
-<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center py-8">
+<body
+    class="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white min-h-screen flex flex-col items-center py-8 transition-colors duration-300">
 
     <!-- Header -->
     <header class="w-full max-w-6xl px-4 flex justify-between items-center mb-8">
@@ -76,9 +78,24 @@ STEPS TO DEVELOP BINGO HOST BOARD:
             </h1>
             <p class="text-slate-400 text-sm">Game #<span id="game-id">1</span></p>
         </div>
-        <div class="flex gap-4">
+        <div class="flex gap-4 items-center">
+            <button id="theme-toggle"
+                class="p-2.5 rounded-lg text-slate-500 hover:text-brand-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-brand-400 dark:hover:bg-slate-800 transition-colors">
+                <!-- Sun Icon (for Dark Mode) -->
+                <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Moon Icon (for Light Mode) -->
+                <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
             <button id="reset-btn"
-                class="px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors border border-slate-700">
+                class="px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-red-500 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors border border-slate-300 dark:border-slate-700">
                 New Game
             </button>
         </div>
@@ -90,14 +107,16 @@ STEPS TO DEVELOP BINGO HOST BOARD:
         <div class="lg:col-span-4 flex flex-col gap-6">
             <!-- Current Number Display -->
             <div
-                class="bg-slate-800/50 backdrop-blur rounded-2xl p-8 border border-slate-700 shadow-xl flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden group">
+                class="bg-white dark:bg-slate-800/50 backdrop-blur rounded-2xl p-8 border border-slate-200 dark:border-slate-700 shadow-xl flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden group transition-colors duration-300">
                 <div
                     class="absolute inset-0 bg-gradient-to-br from-brand-500/10 to-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                 </div>
 
-                <span class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Current Number</span>
+                <span
+                    class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Current
+                    Number</span>
                 <div id="current-number-display"
-                    class="text-9xl font-black text-white drop-shadow-[0_0_15px_rgba(14,165,233,0.5)] transition-all transform scale-100">
+                    class="text-9xl font-black text-slate-900 dark:text-white drop-shadow-[0_0_15px_rgba(14,165,233,0.5)] transition-all transform scale-100">
                     --
                 </div>
                 <!-- Last 3 calls history (optional visual flair) -->
@@ -120,7 +139,7 @@ STEPS TO DEVELOP BINGO HOST BOARD:
             </button>
 
             <button id="auto-draw-btn"
-                class="w-full py-3 rounded-lg text-lg font-semibold text-brand-400 hover:text-brand-100 hover:bg-slate-800 transition-colors border border-slate-700 dashed flex items-center justify-center gap-2">
+                class="w-full py-3 rounded-lg text-lg font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-slate-300 dark:border-slate-700 dashed flex items-center justify-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -141,13 +160,14 @@ STEPS TO DEVELOP BINGO HOST BOARD:
                 </button>
             </div>
 
-            <div class="text-center text-slate-500 text-sm">
+            <div class="text-center text-slate-500 dark:text-slate-500 text-sm">
                 <span id="count-display">0</span> / 90 numbers called
             </div>
         </div>
 
         <!-- Right Panel: Master Board -->
-        <div class="lg:col-span-8 bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl">
+        <div
+            class="lg:col-span-8 bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-xl transition-colors duration-300">
             <div id="board-grid" class="grid grid-cols-10 gap-2">
                 <!-- Numbers 1-90 will be generated here -->
             </div>
@@ -157,10 +177,14 @@ STEPS TO DEVELOP BINGO HOST BOARD:
 
     <!-- Game History Section -->
     <section class="w-full max-w-6xl px-4 mt-12 mb-12">
-        <h2 class="text-2xl font-bold text-white mb-6 border-b border-slate-700 pb-2">Game History</h2>
-        <div class="overflow-x-auto bg-slate-800 rounded-xl border border-slate-700 shadow-xl">
-            <table class="w-full text-left text-sm text-slate-400">
-                <thead class="bg-slate-900/50 text-slate-200 uppercase tracking-wider font-semibold">
+        <h2
+            class="text-2xl font-bold text-slate-900 dark:text-white mb-6 border-b border-slate-300 dark:border-slate-700 pb-2 transition-colors">
+            Game History</h2>
+        <div
+            class="overflow-x-auto bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl transition-colors duration-300">
+            <table class="w-full text-left text-sm text-slate-500 dark:text-slate-400">
+                <thead
+                    class="bg-slate-100 dark:bg-slate-900/50 text-slate-700 dark:text-slate-200 uppercase tracking-wider font-semibold">
                     <tr>
                         <th class="px-6 py-4">Game #</th>
                         <th class="px-6 py-4">Date & Time</th>
