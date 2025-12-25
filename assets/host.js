@@ -99,6 +99,12 @@ function initQR() {
                     colorLight: "#ffffff",
                     correctLevel: QRCode.CorrectLevel.H
                 });
+
+                // Show URL below
+                const urlDisplay = document.getElementById('qr-url-display');
+                if (urlDisplay) {
+                    urlDisplay.textContent = finalUrl;
+                }
             }
         });
     }
