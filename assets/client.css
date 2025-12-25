@@ -1,0 +1,68 @@
+/* Client specific styles */
+
+/* Grid Cells */
+.ticket-cell {
+    aspect-ratio: 0.75;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s;
+}
+
+/* Mobile tweak for aspect ratio to fit screen better if needed */
+@media (max-width: 400px) {
+    .ticket-cell {
+        font-size: 0.9rem;
+    }
+}
+
+/* Numbers */
+.number-cell {
+    background-color: #f8fafc;
+    /* slate-50 */
+    color: #0f172a;
+    /* slate-900 */
+    cursor: pointer;
+}
+
+.dark .number-cell {
+    background-color: #1e293b;
+    /* slate-800 */
+    color: #f1f5f9;
+    /* slate-100 */
+}
+
+/* Empty Spaces */
+.empty-cell {
+    background-color: #e2e8f0;
+    /* slate-200 */
+}
+
+.dark .empty-cell {
+    background-color: #334155;
+    /* slate-700 (grid gap color matches borders mostly) */
+    background-image: radial-gradient(#475569 1px, transparent 1px);
+    background-size: 8px 8px;
+}
+
+/* Marked State */
+.ticket-cell.marked {
+    background-color: #0ea5e9 !important;
+    /* brand-500 */
+    color: white !important;
+}
+
+.ticket-cell.marked::after {
+    content: '';
+    position: absolute;
+    width: 80%;
+    height: 80%;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+}
