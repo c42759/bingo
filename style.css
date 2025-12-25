@@ -1,0 +1,50 @@
+/* Custom styles and animations */
+
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.5) translateY(20px);
+    }
+
+    70% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.bingo-ball {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bingo-ball.active {
+    background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+    color: white;
+    box-shadow: 0 0 10px rgba(14, 165, 233, 0.5);
+    transform: scale(1.1);
+    z-index: 10;
+    animation: popIn 0.4s ease-out forwards;
+}
+
+.bingo-ball.inactive {
+    background-color: #1e293b;
+    /* slate-800 */
+    color: #475569;
+    /* slate-600 */
+    border: 1px solid #334155;
+    /* slate-700 */
+}
+
+.number-reveal {
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
