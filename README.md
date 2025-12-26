@@ -1,3 +1,5 @@
+![bingo dark](./screenshots/dark_2.png "Bingo Host & Player System")
+
 # Bingo Host & Player System
 
 A modern, web-based 90-ball Bingo solution featuring a comprehensive Host Dashboard for conducting games and a mobile-friendly Player Client for generating and playing digital bingo tickets.
