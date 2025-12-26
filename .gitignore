@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.local
+
+# Build outputs
+dist/
+build/
+
+# System Files
+.DS_Store
+Thumbs.db
+*.log
+
+# IDE Settings
+.vscode/
+.idea/
+
+# Local/Temp
+tmp/
+.temp/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+.vercel/
+
+# TypeScript
+*.tsbuildinfo
+
