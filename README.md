@@ -1,5 +1,3 @@
-![bingo dark](./screenshots/dark_2.png "Bingo Host & Player System")
-
 # Bingo Host & Player System
 
 A modern, web-based 90-ball Bingo solution featuring a comprehensive Host Dashboard for conducting games and a mobile-friendly Player Client for generating and playing digital bingo tickets.
@@ -79,3 +77,23 @@ A modern, web-based 90-ball Bingo solution featuring a comprehensive Host Dashbo
   - `host.html`: Host application entry point.
   - `client.html`: Player application entry point.
   - `assets/`: Contains shared libraries (Tailwind, QR Code), CSS, and application logic (`host.js`, `client.js`).
+
+## 📸 Screenshots
+
+### Host Dashboard
+**Dark Mode**
+![Host Dark 1](./screenshots/dark_1.png)
+![Host Dark 2](./screenshots/dark_2.png)
+![Host Dark 3](./screenshots/dark_3.png)
+
+**Light Mode**
+![Host Light 1](./screenshots/light_1.png)
+![Host Light 2](./screenshots/light_2.png)
+
+### Player Client
+**Dark Mode**
+![Client Dark](./screenshots/client_dark_1.png)
+
+**Light Mode**
+![Client Light](./screenshots/client_light_1.png)
+
